@@ -45,6 +45,17 @@ public:
 		return true;
 	};
 
+	// value in [0.0, 1.0]: 0 = not pressed (-32768 axis), 1 = fully pressed (32767 axis)
+	void triggerInput(vgamepad::ControlId controlId, float value)
+	{
+		u32 kcode = vgamepad::controlToDcKey(controlId);
+		if (kcode == DC_AXIS_LT || kcode == DC_AXIS_RT) {
+			int axisValue = (int)(value * 65535.f) - 32768;
+			axisValue = std::max(-32768, std::min(32767, axisValue));
+			gamepad_axis_input(kcode, axisValue);
+		}
+	}
+
 	// normalized coordinates [-1, 1]
 	void joystickInput(float x, float y)
 	{

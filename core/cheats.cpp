@@ -27,6 +27,7 @@
 #include "cfg/ini.h"
 #include "cfg/option.h"
 #include "emulator.h"
+#include "json.hpp"
 #include "oslib/storage.h"
 #include "oslib/i18n.h"
 using namespace i18n;
@@ -821,7 +822,7 @@ static u32 decryptArg(u32 v) {
 	return (((v + 0x543700D0) >> 29) | ((v + 0x543700D0) * 8)) ^ Seeds[0];
 }
 
-void CheatManager::addGameSharkCheat(const std::string& name, const std::string& s)
+void CheatManager::addGameSharkCheat(const std::string& name, const std::string& s, bool persist)
 {
 	std::vector<u32> codes = parseCodes(s);
 	Cheat conditionCheat;
@@ -1042,13 +1043,16 @@ void CheatManager::addGameSharkCheat(const std::string& name, const std::string&
 			}
 		}
 #ifndef LIBRETRO
-		std::string path = config::loadStr("cheats", gameId);
-		if (path == "")
+		if (persist)
 		{
-			path = get_game_save_prefix() + ".cht";
-			config::saveStr("cheats", gameId, path);
+			std::string path = config::loadStr("cheats", gameId);
+			if (path == "")
+			{
+				path = get_game_save_prefix() + ".cht";
+				config::saveStr("cheats", gameId, path);
+			}
+			saveCheatFile(path);
 		}
-		saveCheatFile(path);
 #endif
 		setActive(!cheats.empty());
 	} catch (...) {

@@ -12,6 +12,8 @@
     <string name="importing_home_folder">Importing home folder</string>
     <string name="flycast_error">Flycast Error</string>
     <string name="init_failed_message">Initialization failed. Please try again or reinstall.\n\nError: </string>
+    <string name="storage_permission_required_title">Storage Permission Required</string>
+    <string name="storage_permission_required_message">Flycast needs file access permission to read game files and home data. Please authorize storage access on the next screen. If you do not grant it, Flycast will exit.</string>
     <string name="exit">Exit</string>
     <string name="copying">Copying</string>
 </resources>

@@ -58,6 +58,10 @@ public class Emulator extends Application {
         return Emulator.context;
     }
 
+    public static void setAppContext(Context context) {
+        Emulator.context = context;
+    }
+
     public static BaseGLActivity getCurrentActivity() {
         return Emulator.currentActivity;
     }

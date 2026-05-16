@@ -1,7 +1,7 @@
 package com.flycast.emulator;
 
 import android.Manifest;
-import android.app.Activity;
+import androidx.appcompat.app.AppCompatActivity;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -45,7 +45,7 @@ import static android.view.WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACK
 import static android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION;
 import static android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS;
 
-public abstract class BaseGLActivity extends Activity implements ActivityCompat.OnRequestPermissionsResultCallback {
+public abstract class BaseGLActivity extends AppCompatActivity implements ActivityCompat.OnRequestPermissionsResultCallback {
     private static final int STORAGE_PERM_REQUEST = 1001;
     private static final int AUDIO_PERM_REQUEST = 1002;
 
@@ -56,7 +56,7 @@ public abstract class BaseGLActivity extends Activity implements ActivityCompat.
     private boolean storagePermissionGranted = false;
     private boolean paused = true;
     private boolean resumedCalled = false;
-    private String pendingIntentUrl;
+    private String pendingLaunchPath;
     private boolean hasKeyboard = false;
     private AndroidStorage storage;
 
@@ -64,13 +64,10 @@ public abstract class BaseGLActivity extends Activity implements ActivityCompat.
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        if (!(getApplicationContext() instanceof Emulator)) {
-            // app is in restricted mode, kill it
-            // See https://medium.com/@pablobaxter/what-happened-to-my-subclass-android-application-924c91bafcac
-            handler.post(() -> System.exit(0));
-            finish();
-            return;
-        }
+        // Initialize the bridge used by JNI (works with any host Application)
+        FlycastBridge.init(getApplicationContext());
+        // Make Emulator.getAppContext() work even when Emulator is not the host Application
+        Emulator.setAppContext(getApplicationContext());
         // Set the navigation bar color to 0 to avoid left over when it fades out on Android 10
         Window window = getWindow();
         window.addFlags(FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
@@ -89,23 +86,29 @@ public abstract class BaseGLActivity extends Activity implements ActivityCompat.
         Emulator.setCurrentActivity(this);
         new HttpClient().nativeInit();
 
-        String homeDir = prefs.getString(Config.pref_home, "");
-        // Check that home dir is valid
-        if (homeDir.isEmpty()) {
-            // home dir not set: use default
-            homeDir = getDefaultHomeDir();
+        Intent launchIntent = getIntent();
+        String requestedHomeDir = launchIntent != null ? launchIntent.getStringExtra("homeDir") : null;
+        String homeDir = requestedHomeDir != null ? requestedHomeDir.trim() : "";
+        if (!homeDir.isEmpty()) {
             prefs.edit().putString(Config.pref_home, homeDir).apply();
+        } else {
+            homeDir = prefs.getString(Config.pref_home, "");
+            // Check that home dir is valid
+            if (homeDir.isEmpty()) {
+                // home dir not set: use default
+                homeDir = getDefaultHomeDir();
+                prefs.edit().putString(Config.pref_home, homeDir).apply();
+            }
         }
 
-        String result = JNIdc.initEnvironment((Emulator)getApplicationContext(), getFilesDir().getAbsolutePath(), homeDir,
+        String result = JNIdc.initEnvironment(FlycastBridge.getInstance(), getFilesDir().getAbsolutePath(), homeDir,
                 Locale.getDefault().toString());
         if (result != null) {
             showAlertDialog(result);
             return;
         }
         Log.i("flycast", "Environment initialized");
-        Emulator app = (Emulator)getApplicationContext();
-        app.getConfigurationPrefs();
+        Emulator.vibrationPower = com.flycast.emulator.emu.VGamepad.getVibrationPower();
         storage = new AndroidStorage(this);
         setStorageDirectories();
 
@@ -145,19 +148,34 @@ public abstract class BaseGLActivity extends Activity implements ActivityCompat.
 
         // When viewing a resource, pass its URI to the native code for opening
         Intent intent = getIntent();
-        if (Intent.ACTION_VIEW.equals(intent.getAction())) {
-            Uri gameUri = intent.getData();
-            // Flush the intent to prevent multiple calls
-            getIntent().setData(null);
+        String launchPath = resolveLaunchPath(intent);
+        if (!launchPath.isEmpty()) {
+            if (intent != null && Intent.ACTION_VIEW.equals(intent.getAction()) && getIntent() != null)
+                getIntent().setData(null);
             setIntent(null);
-            if (gameUri != null) {
-                if (storagePermissionGranted)
-                    JNIdc.setGameUri(gameUri.toString());
-                else
-                    pendingIntentUrl = gameUri.toString();
-            }
+            if (storagePermissionGranted)
+                JNIdc.setGameUri(launchPath);
+            else
+                pendingLaunchPath = launchPath;
         }
         Log.i("flycast", "BaseGLActivity.onCreate done");
+    }
+
+    private String resolveLaunchPath(@Nullable Intent intent) {
+        if (intent == null)
+            return "";
+
+        String gameFile = intent.getStringExtra("gameFile");
+        if (gameFile != null && !gameFile.trim().isEmpty())
+            return gameFile.trim();
+
+        if (Intent.ACTION_VIEW.equals(intent.getAction())) {
+            Uri gameUri = intent.getData();
+            if (gameUri != null)
+                return gameUri.toString();
+        }
+
+        return "";
     }
 
 	// Called from native code
@@ -424,12 +442,26 @@ public abstract class BaseGLActivity extends Activity implements ActivityCompat.
             JNIdc.setupMic(sip);
         }
         else if (requestCode == STORAGE_PERM_REQUEST) {
+            boolean granted = grantResults.length > 0;
+            for (int grantResult : grantResults) {
+                if (grantResult != PackageManager.PERMISSION_GRANTED) {
+                    granted = false;
+                    break;
+                }
+            }
+
+            if (!granted) {
+                Log.i("flycast", "External storage permission denied");
+                finish();
+                return;
+            }
+
             Log.i("flycast", "External storage permission granted");
             storagePermissionGranted = true;
             setStorageDirectories();
-            if (pendingIntentUrl != null) {
-                JNIdc.setGameUri(pendingIntentUrl);
-                pendingIntentUrl = null;
+            if (pendingLaunchPath != null) {
+                JNIdc.setGameUri(pendingLaunchPath);
+                pendingLaunchPath = null;
             }
 
             //setup mic

@@ -168,6 +168,12 @@ extern "C" JNIEXPORT void JNICALL Java_com_flycast_emulator_periph_InputDeviceMa
 		virtualGamepad->buttonInput(static_cast<vgamepad::ControlId>(controlId), pressed);
 }
 
+extern "C" JNIEXPORT void JNICALL Java_com_flycast_emulator_periph_InputDeviceManager_virtualTrigger(JNIEnv *env, jobject obj,
+		jint controlId, jfloat value) {
+	if (virtualGamepad)
+		virtualGamepad->triggerInput(static_cast<vgamepad::ControlId>(controlId), value);
+}
+
 extern "C" JNIEXPORT jboolean JNICALL Java_com_flycast_emulator_periph_InputDeviceManager_joystickButtonEvent(JNIEnv *env, jobject obj,
 		jint id, jint key, jboolean pressed)
 {

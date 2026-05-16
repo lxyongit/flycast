@@ -189,6 +189,7 @@ void gui_settings_general()
 	}
 	UILanguages[] = {
 		{ T("System Default"), "" },
+		{ "中文（简体）", "zh_CN" },
 		{ "English", "en" },
 		{ "Français", "fr" },
 		{ "Magyar", "hu" },

@@ -20,7 +20,16 @@ dependencyResolutionManagement {
         google()
         mavenCentral()
     }
+    versionCatalogs {
+        create("deps") {
+            from(files("gradle/deps.versions.toml"))
+        }
+    }
 }
 
 rootProject.name = "Flycast"
 include(":flycast")
+include(":lemuroid-touchinput")
+project(":lemuroid-touchinput").projectDir = file("/Users/lxyong/Documents/project/retroapp/Lemuroid/lemuroid-touchinput")
+include(":retrograde-util")
+project(":retrograde-util").projectDir = file("/Users/lxyong/Documents/project/retroapp/Lemuroid/retrograde-util")

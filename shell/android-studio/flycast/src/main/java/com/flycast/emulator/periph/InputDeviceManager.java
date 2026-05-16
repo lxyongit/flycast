@@ -5,6 +5,7 @@ import android.hardware.input.InputManager;
 import android.os.Build;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
+import android.view.KeyEvent;
 import android.view.InputDevice;
 
 import com.flycast.emulator.Emulator;
@@ -20,6 +21,21 @@ import org.apache.commons.lang3.ArrayUtils;
 
 public final class InputDeviceManager implements InputManager.InputDeviceListener {
     public static final int VIRTUAL_GAMEPAD_ID = 0x12345678;
+    private static final int PHYSICAL_GAMEPAD_SOURCES = InputDevice.SOURCE_GAMEPAD
+        | InputDevice.SOURCE_JOYSTICK;
+    private static final int[] GAMEPAD_KEYS = new int[] {
+        KeyEvent.KEYCODE_BUTTON_A,
+        KeyEvent.KEYCODE_BUTTON_B,
+        KeyEvent.KEYCODE_BUTTON_X,
+        KeyEvent.KEYCODE_BUTTON_Y,
+        KeyEvent.KEYCODE_BUTTON_L1,
+        KeyEvent.KEYCODE_BUTTON_R1,
+        KeyEvent.KEYCODE_BUTTON_START,
+        KeyEvent.KEYCODE_DPAD_UP,
+        KeyEvent.KEYCODE_DPAD_DOWN,
+        KeyEvent.KEYCODE_DPAD_LEFT,
+        KeyEvent.KEYCODE_DPAD_RIGHT,
+    };
 
     static { System.loadLibrary("flycast"); }
     private static final InputDeviceManager INSTANCE = new InputDeviceManager();
@@ -35,6 +51,7 @@ public final class InputDeviceManager implements InputManager.InputDeviceListene
     }
     private Map<Integer, VibrationParams> vibParams = new HashMap<>();
     private Set<Integer> knownDevices = new HashSet<>();
+    private Set<Integer> physicalGamepadDevices = new HashSet<>();
 
     public InputDeviceManager()
     {
@@ -45,12 +62,18 @@ public final class InputDeviceManager implements InputManager.InputDeviceListene
     {
         knownDevices.clear();
         maple_port = 0;
+        knownDevices.clear();
+        physicalGamepadDevices.clear();
         hasTouchscreen = applicationContext.getPackageManager().hasSystemFeature("android.hardware.touchscreen");
         if (hasTouchscreen)
             joystickAdded(VIRTUAL_GAMEPAD_ID, null, 0, null,
                     null, null, getVibrator(VIRTUAL_GAMEPAD_ID) != null);
         inputManager = (InputManager)applicationContext.getSystemService(Context.INPUT_SERVICE);
         inputManager.registerInputDeviceListener(this, null);
+        for (int deviceId : inputManager.getInputDeviceIds()) {
+            if (refreshPhysicalGamepad(deviceId))
+                createDevice(deviceId);
+        }
     }
 
     public void stopListening()
@@ -59,11 +82,15 @@ public final class InputDeviceManager implements InputManager.InputDeviceListene
             inputManager.unregisterInputDeviceListener(this);
             inputManager = null;
         }
+        knownDevices.clear();
+        physicalGamepadDevices.clear();
         joystickRemoved(VIRTUAL_GAMEPAD_ID);
     }
 
     @Override
     public void onInputDeviceAdded(int i) {
+        if (refreshPhysicalGamepad(i))
+            createDevice(i);
     }
 
     @Override
@@ -72,10 +99,13 @@ public final class InputDeviceManager implements InputManager.InputDeviceListene
             maple_port--;
         joystickRemoved(i);
         knownDevices.remove(i);
+        physicalGamepadDevices.remove(i);
     }
 
     @Override
     public void onInputDeviceChanged(int i) {
+        if (refreshPhysicalGamepad(i))
+            createDevice(i);
     }
 
     private Vibrator getVibrator(int i) {
@@ -192,6 +222,47 @@ public final class InputDeviceManager implements InputManager.InputDeviceListene
         return hasTouchscreen;
     }
 
+    public boolean hasPhysicalGamepad() {
+        synchronized (this) {
+            return !physicalGamepadDevices.isEmpty();
+        }
+    }
+
+    private boolean refreshPhysicalGamepad(int id)
+    {
+        InputDevice device = InputDevice.getDevice(id);
+        boolean isPhysicalGamepad = isPhysicalGamepad(device, id);
+        synchronized (this) {
+            if (isPhysicalGamepad)
+                physicalGamepadDevices.add(id);
+            else
+                physicalGamepadDevices.remove(id);
+        }
+        return isPhysicalGamepad;
+    }
+
+    private boolean isPhysicalGamepad(InputDevice device, int id)
+    {
+        if (id == VIRTUAL_GAMEPAD_ID || device == null)
+            return false;
+        if (device.isVirtual())
+            return false;
+        if ((device.getSources() & PHYSICAL_GAMEPAD_SOURCES) == 0)
+            return false;
+
+        boolean[] hasKeys = device.hasKeys(GAMEPAD_KEYS);
+        for (boolean hasKey : hasKeys) {
+            if (hasKey)
+                return true;
+        }
+
+        for (InputDevice.MotionRange range : device.getMotionRanges()) {
+            if ((range.getSource() & InputDevice.SOURCE_CLASS_JOYSTICK) == InputDevice.SOURCE_CLASS_JOYSTICK)
+                return true;
+        }
+        return false;
+    }
+
     private boolean createDevice(int id)
     {
         if (id == 0)
@@ -244,6 +315,7 @@ public final class InputDeviceManager implements InputManager.InputDeviceListene
     public native void virtualReleaseAll();
     public native void virtualJoystick(float x, float y);
     public native void virtualButtonInput(int key, boolean pressed);
+    public native void virtualTrigger(int controlId, float value);
     private native boolean joystickButtonEvent(int id, int button, boolean pressed);
     private native boolean joystickAxisEvent(int id, int button, int value);
     public native void mouseEvent(int xpos, int ypos, int buttons);

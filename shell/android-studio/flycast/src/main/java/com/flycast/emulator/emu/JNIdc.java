@@ -1,15 +1,13 @@
 package com.flycast.emulator.emu;
 
 import android.view.Surface;
-
-import com.flycast.emulator.Emulator;
 import com.flycast.emulator.periph.SipEmulator;
 
 public final class JNIdc
 {
 	static { System.loadLibrary("flycast"); }
 
-	public static native String initEnvironment(Emulator emulator, String filesDirectory, String homeDirectory, String locale);
+	public static native String initEnvironment(Object bridge, String filesDirectory, String homeDirectory, String locale);
 	public static native void setExternalStorageDirectories(Object[] pathList);
 	public static native void setGameUri(String fileName);
 	public static native void pause();
@@ -22,6 +20,7 @@ public final class JNIdc
 	public static native void setupMic(SipEmulator sip);
 
 	public static native void screenCharacteristics(float screenDpi, float refreshRate);
+	public static native void applyRetroAppCheats(String cheatsPath);
 	public static native void guiOpenSettings();
 	public static native boolean guiIsOpen();
 	public static native boolean guiIsContentBrowser();

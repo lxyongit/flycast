@@ -1,9 +1,14 @@
-if(APPLE AND NOT LIBRETRO)
+set(FlycastNativeAppleBuild OFF)
+if(APPLE AND NOT DEFINED ANDROID_ABI AND NOT CMAKE_SYSTEM_NAME STREQUAL "Android")
+	set(FlycastNativeAppleBuild ON)
+endif()
+
+if(FlycastNativeAppleBuild AND NOT LIBRETRO)
 	# Requirement from SDL
 	# Minimum version for $<LINK_LIBRARY:feature,library-list>
-	cmake_minimum_required(VERSION 3.24)
+	cmake_minimum_required(VERSION 3.30.5)
 else()
-	cmake_minimum_required(VERSION 3.22.1)
+	cmake_minimum_required(VERSION 3.30.5)
 endif()
 
 find_program(CCACHE_PROGRAM ccache)
@@ -27,7 +32,7 @@ if(MINGW)
 	add_link_options("-Wl,--subsystem,windows:6.1")
 endif()
 
-if(APPLE)
+if(FlycastNativeAppleBuild)
 	if(CMAKE_SYSTEM_NAME STREQUAL iOS)
 		set(CMAKE_OSX_DEPLOYMENT_TARGET "12.0" CACHE STRING "Minimum iOS deployment version")
 		set(CMAKE_OSX_ARCHITECTURES "arm64" CACHE STRING "")

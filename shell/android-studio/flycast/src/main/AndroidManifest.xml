@@ -10,6 +10,7 @@
         android:xlargeScreens="true" />
 
     <uses-permission android:name="android.permission.VIBRATE" />
+	<uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" tools:ignore="ScopedStorage" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
@@ -53,20 +54,24 @@
 		android:restoreAnyVersion="true">
 
         <meta-data android:name="android.max_aspect" android:value="2.1" />
-        <activity
-            android:name="com.flycast.emulator.NativeGLActivity"
+		<activity
+			android:name="com.flycast.emulator.LaunchActivity"
+			android:exported="false"
+			android:theme="@style/Theme.AppCompat.NoActionBar"/>
+		<activity
+			android:name="com.flycast.emulator.PlayActivity"
             android:configChanges="orientation|navigation|screenSize|screenLayout|uiMode|keyboard|keyboardHidden"
             android:screenOrientation="sensorLandscape"
             android:exported="true"
             android:theme="@style/Theme.AppCompat.NoActionBar"/>
         <activity-alias
             android:name="com.flycast.emulator.MainActivity"
-            android:targetActivity="com.flycast.emulator.NativeGLActivity"
+			android:targetActivity="com.flycast.emulator.LaunchActivity"
 			android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+                <!-- <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" /> -->
             </intent-filter>
 			<intent-filter>
 				<action android:name="android.intent.action.VIEW" />
@@ -176,6 +181,10 @@
             </intent-filter>
         </receiver>
 
+		<activity-alias
+			android:name="com.flycast.emulator.Emulator"
+			android:targetActivity="com.flycast.emulator.LaunchActivity"
+			android:exported="true" />
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.provider"

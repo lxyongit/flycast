@@ -466,10 +466,19 @@ void gui_start_game(const std::string& path)
 	gameLoader.load(path);
 }
 
+static bool stopGameExitsFlycast()
+{
+#if defined(__ANDROID__)
+	return true;
+#else
+	return commandLineStart;
+#endif
+}
+
 void gui_stop_game(const std::string& message)
 {
 	const LockGuard lock(guiMutex);
-	if (!commandLineStart)
+	if (!stopGameExitsFlycast())
 	{
 		// Exit to main menu
 		emu.unloadGame();
@@ -634,7 +643,7 @@ static void gui_display_commands()
 			gui_setState(GuiState::Settings);
 
 		// Exit
-		if (IconButton(ICON_FA_POWER_OFF, commandLineStart ?  T("Exit") : T("Close Game"), ScaledVec2(buttonWidth, 50)).realize())
+		if (IconButton(ICON_FA_POWER_OFF, stopGameExitsFlycast() ? T("Exit") : T("Close Game"), ScaledVec2(buttonWidth, 50)).realize())
 			gui_stop_game();
 
 		ImGui::NextColumn();

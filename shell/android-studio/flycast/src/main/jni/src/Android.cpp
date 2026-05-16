@@ -10,8 +10,10 @@
 #include "emulator.h"
 #include "ui/mainui.h"
 #include "cfg/option.h"
+#include "cheats.h"
 #include "stdclass.h"
 #include "oslib/oslib.h"
+#include "json.hpp"
 #ifdef USE_BREAKPAD
 #include "client/linux/handler/exception_handler.h"
 #endif
@@ -24,14 +26,19 @@
 #include <android/log.h>
 #include <android/native_window.h>
 #include <android/native_window_jni.h>
+#include <algorithm>
+#include <cctype>
 #include <csignal>
 #include <cstdarg>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <fstream>
 #include <jni.h>
 #include <unistd.h>
 #include <exception>
+
+using json = nlohmann::json;
 
 JavaVM* g_jvm;
 namespace jni
@@ -58,6 +65,51 @@ extern jmethodID showScreenKeyboardMid;
 static jmethodID onGameStateChangeMid;
 extern jmethodID setVGamepadEditModeMid;
 static jmethodID showAlertDialogMid;
+
+static std::string jsonValueToCode(const json& value)
+{
+	if (value.is_string())
+		return value.get<std::string>();
+	if (value.is_array())
+	{
+		std::string joined;
+		for (const auto& item : value)
+		{
+			if (!joined.empty())
+				joined += "\n";
+			joined += item.is_string() ? item.get<std::string>() : item.dump();
+		}
+		return joined;
+	}
+	if (value.is_null())
+		return "";
+	return value.dump();
+}
+
+struct RetroAppCheatEntry
+{
+	std::string title;
+	std::string code;
+};
+
+static bool parseRetroAppCheatEntry(const json& cheat, size_t index, RetroAppCheatEntry& entry)
+{
+	if (!cheat.is_object())
+		return false;
+	if (!cheat.contains("code"))
+		return false;
+
+	entry.code = jsonValueToCode(cheat["code"]);
+	if (entry.code.empty())
+		return false;
+
+	if (cheat.contains("title") && cheat["title"].is_string())
+		entry.title = cheat["title"].get<std::string>();
+	else
+		entry.title = "Cheat " + std::to_string(index + 1);
+
+	return true;
+}
 
 static void emuEventCallback(Event event, void *)
 {
@@ -236,7 +288,68 @@ extern "C" JNIEXPORT void JNICALL Java_com_flycast_emulator_emu_JNIdc_setGameUri
 			gui_stop_game();
 		}
 		std::string path = fileName.substr(0, 7) == "file://" ? fileName.substr(7) : fileName;
-		gui_start_game(fileName);
+		gui_start_game(path);
+	}
+}
+
+extern "C" JNIEXPORT void JNICALL Java_com_flycast_emulator_emu_JNIdc_applyRetroAppCheats(JNIEnv *env, jobject obj, jstring jcheatsPath)
+{
+	std::string cheatsPath = jni::String(jcheatsPath, false).to_string();
+	INFO_LOG(BOOT, "Applying RetroApp cheats from '%s'", cheatsPath.c_str());
+
+	if (cheatsPath.empty())
+		return;
+
+	try {
+		std::ifstream input(cheatsPath);
+		if (!input.is_open())
+		{
+			WARN_LOG(BOOT, "Cannot open RetroApp cheats file '%s'", cheatsPath.c_str());
+			return;
+		}
+
+		json parsed = json::parse(input, nullptr, true, true);
+		if (parsed.is_object() && parsed.contains("cheat"))
+			parsed = parsed["cheat"];
+		if (!parsed.is_array())
+		{
+			WARN_LOG(BOOT, "RetroApp cheats file '%s' is not an array", cheatsPath.c_str());
+			return;
+		}
+
+		std::vector<RetroAppCheatEntry> importedCheats;
+		for (size_t index = 0; index < parsed.size(); index++)
+		{
+			const auto& cheat = parsed[index];
+			RetroAppCheatEntry importedCheat;
+			if (!parseRetroAppCheatEntry(cheat, index, importedCheat))
+			{
+				WARN_LOG(BOOT, "Skipping RetroApp cheat #%d from '%s': expected { title, code }", (int)index + 1,
+						 cheatsPath.c_str());
+				continue;
+			}
+
+			importedCheats.push_back(std::move(importedCheat));
+		}
+
+		gui_runOnUiThread([importedCheats = std::move(importedCheats), cheatsPath]() {
+			size_t importedCount = 0;
+			for (const auto& cheat : importedCheats)
+			{
+				cheatManager.addGameSharkCheat(cheat.title, cheat.code, false);
+				importedCount++;
+			}
+			INFO_LOG(BOOT, "Imported %d RetroApp cheats from '%s'", (int)importedCount, cheatsPath.c_str());
+		});
+	}
+	catch (const json::exception& e) {
+		WARN_LOG(BOOT, "Failed to parse RetroApp cheats file '%s': %s", cheatsPath.c_str(), e.what());
+	}
+	catch (const FlycastException& e) {
+		WARN_LOG(BOOT, "Failed to import RetroApp cheats from '%s': %s", cheatsPath.c_str(), e.what());
+	}
+	catch (const std::exception& e) {
+		WARN_LOG(BOOT, "Unexpected RetroApp cheat import failure for '%s': %s", cheatsPath.c_str(), e.what());
 	}
 }
 
