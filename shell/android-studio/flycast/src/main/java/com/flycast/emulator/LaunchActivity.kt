@@ -19,6 +19,7 @@ class LaunchActivity : AppCompatActivity() {
 
     companion object {
         private const val STORAGE_PERMISSION_REQUEST_CODE = 1001
+        const val EXTRA_FORWARDED_BY_LAUNCH = "com.flycast.emulator.FORWARDED_BY_LAUNCH"
     }
 
     private var launchForwarded = false
@@ -26,6 +27,11 @@ class LaunchActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        CrashLogReporter.updateLaunchContext(
+            intent,
+            referrer?.toString(),
+            callingPackage,
+        )
         continueToPlayOrRequestPermission()
     }
 
@@ -177,6 +183,7 @@ class LaunchActivity : AppCompatActivity() {
             }
 
             sourceIntent?.extras?.let(::putExtras)
+            putExtra(EXTRA_FORWARDED_BY_LAUNCH, true)
         }
 
         startActivity(playIntent)

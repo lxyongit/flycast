@@ -60,6 +60,10 @@ public class RetroAchievementsHostOverrideReceiver extends BroadcastReceiver {
             writeHostUrl(cfgFile, newHost != null ? newHost : "");
         } catch (IOException e) {
             Log.e(TAG, "Failed to update emu.cfg: " + e.getMessage());
+            CrashLogReporter.reportError(
+                    "host_override_error",
+                    "Failed to update RetroAchievements host override",
+                    e);
         }
 
         // Also update the in-memory config so the next game load picks it up immediately

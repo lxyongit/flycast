@@ -147,13 +147,6 @@ static bool dumpCallback(const google_breakpad::MinidumpDescriptor& descriptor, 
 	return succeeded;
 }
 
-static void *uploadCrashThread(void *p)
-{
-	uploadCrashes(*(std::string *)p);
-
-	return nullptr;
-}
-
 static google_breakpad::ExceptionHandler *exceptionHandler;
 
 #endif
@@ -223,16 +216,6 @@ extern "C" JNIEXPORT jstring JNICALL Java_com_flycast_emulator_emu_JNIdc_initEnv
         int rc = flycast_init(0, nullptr);
         if (rc == -1)
             msg = env->NewStringUTF(i18n::T("Memory initialization failed"));
-#ifdef USE_BREAKPAD
-        else
-        {
-			static std::string crashPath;
-			static cThread uploadThread(uploadCrashThread, &crashPath, "SentryUpload");
-			crashPath = get_writable_config_path("");
-			uploadThread.Start();
-        }
-#endif
-
         return msg;
     }
     else {

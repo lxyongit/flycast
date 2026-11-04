@@ -164,6 +164,7 @@ public class HomeMover {
                     in.close();
                 } catch (Exception e) {
                     Log.e("flycast", "Error copying " + path, e);
+                    CrashLogReporter.reportError("home_copy_error", "Error copying " + path, e);
                 }
             }
 
@@ -195,6 +196,7 @@ public class HomeMover {
                     }
                 } catch (Exception e) {
                     Log.e("flycast", "Error copying folder " + from, e);
+                    CrashLogReporter.reportError("home_copy_error", "Error copying folder " + from, e);
                 }
             }
 

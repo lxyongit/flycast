@@ -81,6 +81,10 @@ public class AndroidStorage {
                 activity.getContentResolver().takePersistableUriPermission(uri, storageIntentPerms);
             } catch (SecurityException e) {
                 Log.w("Flycast", "takePersistableUriPermission failed", e);
+                CrashLogReporter.reportError(
+                        "storage_permission_error",
+                        "takePersistableUriPermission failed",
+                        e);
                 AlertDialog.Builder dlgAlert  = new AlertDialog.Builder(activity);
                 dlgAlert.setMessage(R.string.folder_permissions);
                 dlgAlert.setTitle(R.string.storage_error);
@@ -159,6 +163,7 @@ public class AndroidStorage {
             }
         } catch (Exception e) {
             Log.w("Flycast", "Failed query: " + e);
+            CrashLogReporter.reportError("storage_query_error", "Failed storage query", e);
             throw new RuntimeException(e);
         } finally {
             if (c != null) {
@@ -283,6 +288,10 @@ public class AndroidStorage {
             activity.startActivityForResult(intent, ADD_STORAGE_ACTIVITY_REQUEST);
         } catch (ActivityNotFoundException aex) {
             Log.w("flycast", "Unable to start file/folder picker", aex);
+            CrashLogReporter.reportError(
+                    "file_picker_error",
+                    "Unable to start file/folder picker",
+                    aex);
             activity.runOnUiThread(new Runnable() {
                 public void run() {
                     String message;
@@ -545,6 +554,10 @@ public class AndroidStorage {
             // Unable to create file, likely because external storage is
             // not currently mounted.
             Log.w("flycast", "saveScreenshot: Error writing " + file, e);
+            CrashLogReporter.reportError(
+                    "screenshot_error",
+                    "Unable to write screenshot " + file,
+                    e);
             throw new RuntimeException(e.getMessage());
         }
     }

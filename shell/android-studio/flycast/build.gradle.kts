@@ -3,7 +3,6 @@ import java.io.FileInputStream
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
 }
 
@@ -32,10 +31,8 @@ android {
         externalNativeBuild {
             cmake {
                 arguments += "-DANDROID_ARM_MODE=arm"
-                arguments += "-DSENTRY_UPLOAD_URL=" + (System.getenv("SENTRY_UPLOAD_URL") ?: "")
-                arguments += "-DUSE_BREAKPAD=OFF"
+                arguments += "-DUSE_BREAKPAD=ON"
                 arguments += "-DUSE_OPENMP=OFF"
-                arguments += "-DUSE_BREAKPAD=OFF"
                 arguments += "-DANDROID_WEAK_API_DEFS=ON"
             }
         }
@@ -65,9 +62,6 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-    }
-    kotlinOptions {
-        jvmTarget = "17"
     }
     buildFeatures {
         compose = true

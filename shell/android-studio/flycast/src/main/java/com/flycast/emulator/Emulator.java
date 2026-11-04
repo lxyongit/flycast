@@ -52,6 +52,7 @@ public class Emulator extends Application {
     public void onCreate() {
         super.onCreate();
         Emulator.context = getApplicationContext();
+        CrashLogReporter.initialize(this);
     }
 
     public static Context getAppContext() {

@@ -1,6 +1,7 @@
 package com.flycast.emulator
 
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.text.InputType
 import android.util.Log
@@ -139,6 +140,7 @@ class PlayActivity : BaseGLActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
         val launchIntent = intent
+        recordDirectLaunchContext(launchIntent)
         initialCheatsPath = launchIntent?.getStringExtra("cheatsPath")
         super.onCreate(savedInstanceState)
         VGamepad.hide()
@@ -220,6 +222,24 @@ class PlayActivity : BaseGLActivity() {
         }
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        recordDirectLaunchContext(intent)
+    }
+
+    private fun recordDirectLaunchContext(launchIntent: Intent?) {
+        if (launchIntent == null ||
+            launchIntent.getBooleanExtra(LaunchActivity.EXTRA_FORWARDED_BY_LAUNCH, false)
+        ) {
+            return
+        }
+        CrashLogReporter.updateLaunchContext(
+            launchIntent,
+            referrer?.toString(),
+            callingPackage,
+        )
+    }
+
     override fun doPause() {
         mView?.pause()
     }
@@ -245,6 +265,11 @@ class PlayActivity : BaseGLActivity() {
                     JNIdc.applyRetroAppCheats(cheatsPath)
                 } catch (e: Exception) {
                     Log.e("flycast", "Failed to import RetroApp cheats", e)
+                    CrashLogReporter.reportError(
+                        "cheat_import_error",
+                        "Failed to import RetroApp cheats",
+                        e,
+                    )
                 }
             }
         }

@@ -181,6 +181,7 @@ public abstract class BaseGLActivity extends AppCompatActivity implements Activi
 	// Called from native code
     public void showAlertDialog(String message)
     {
+        CrashLogReporter.reportError("native_error", message);
         handler.post(new Runnable() {
             @Override
             public void run() {

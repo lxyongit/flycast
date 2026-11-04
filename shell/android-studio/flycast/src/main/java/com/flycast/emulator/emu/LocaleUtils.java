@@ -36,7 +36,7 @@ public class LocaleUtils {
 
     // called by native code
     private static String getCurrentLocale() {
-        return Locale.getDefault().toString();
+        return Locale.getDefault().toLanguageTag();
     }
 
 }

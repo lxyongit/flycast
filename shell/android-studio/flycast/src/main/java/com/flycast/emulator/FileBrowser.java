@@ -44,7 +44,8 @@ public class FileBrowser {
 				}
 			}
 		} catch (final Exception e) {
-			e.printStackTrace();
+			Log.e("flycast", "Unable to enumerate external mounts", e);
+			CrashLogReporter.reportError("storage_error", "Unable to enumerate external mounts", e);
 		}
 		Log.i("flycast", "getExternalMounts done. " + out.size() + " mounts found");
 		return out;

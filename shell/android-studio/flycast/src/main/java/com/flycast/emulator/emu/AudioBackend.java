@@ -6,6 +6,8 @@ import android.media.AudioTrack;
 import android.os.Build;
 import android.util.Log;
 
+import com.flycast.emulator.CrashLogReporter;
+
 import static android.media.AudioTrack.STATE_INITIALIZED;
 
 public final class AudioBackend {
@@ -43,6 +45,9 @@ public final class AudioBackend {
             audioTrack = null;
             release();
             Log.e("audio", "Error initializing AudioTrack. Disabling sound");
+            CrashLogReporter.reportError(
+                    "audio_init_error",
+                    "Error initializing AudioTrack; sound was disabled");
             return false;
         }
         size = bufferSize / 4;
