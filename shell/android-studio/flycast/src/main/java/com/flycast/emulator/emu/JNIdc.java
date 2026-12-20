@@ -9,6 +9,7 @@ public final class JNIdc
 
 	public static native String initEnvironment(Object bridge, String filesDirectory, String homeDirectory, String locale);
 	public static native void setExternalStorageDirectories(Object[] pathList);
+	public static native boolean initializeConsoleLocale(int region, int language);
 	public static native void setGameUri(String fileName);
 	public static native void pause();
 	public static native void resume();

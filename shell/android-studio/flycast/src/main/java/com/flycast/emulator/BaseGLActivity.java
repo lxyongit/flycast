@@ -26,11 +26,13 @@ import android.window.OnBackInvokedDispatcher;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 
 import com.flycast.emulator.config.Config;
 import com.flycast.emulator.emu.AudioBackend;
 import com.flycast.emulator.emu.HttpClient;
 import com.flycast.emulator.emu.JNIdc;
+import com.flycast.emulator.emu.LocaleUtils;
 import com.flycast.emulator.periph.InputDeviceManager;
 import com.flycast.emulator.periph.SipEmulator;
 
@@ -54,6 +56,7 @@ public abstract class BaseGLActivity extends AppCompatActivity implements Activi
     protected Handler handler = new Handler();
     private boolean audioPermissionRequested = false;
     private boolean storagePermissionGranted = false;
+    private boolean environmentInitialized = false;
     private boolean paused = true;
     private boolean resumedCalled = false;
     private String pendingLaunchPath;
@@ -63,6 +66,20 @@ public abstract class BaseGLActivity extends AppCompatActivity implements Activi
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        if (!LaunchActivity.hasGameToLaunch(getIntent())) {
+            finish();
+            return;
+        }
+        // Direct third-party launches also need to pass through storage permission
+        // handling before native initialization reads or writes emu.cfg.
+        if (!getIntent().getBooleanExtra(LaunchActivity.EXTRA_FORWARDED_BY_LAUNCH, false)) {
+            Intent launch = new Intent(getIntent());
+            launch.setClass(this, LaunchActivity.class);
+            startActivity(launch);
+            finish();
+            return;
+        }
 
         // Initialize the bridge used by JNI (works with any host Application)
         FlycastBridge.init(getApplicationContext());
@@ -102,11 +119,12 @@ public abstract class BaseGLActivity extends AppCompatActivity implements Activi
         }
 
         String result = JNIdc.initEnvironment(FlycastBridge.getInstance(), getFilesDir().getAbsolutePath(), homeDir,
-                Locale.getDefault().toString());
+                LocaleUtils.getSystemLocale().toString());
         if (result != null) {
             showAlertDialog(result);
             return;
         }
+        environmentInitialized = true;
         Log.i("flycast", "Environment initialized");
         Emulator.vibrationPower = com.flycast.emulator.emu.VGamepad.getVibrationPower();
         storage = new AndroidStorage(this);
@@ -118,7 +136,9 @@ public abstract class BaseGLActivity extends AppCompatActivity implements Activi
             //Log.i("flycast", "External storage legacy: " + (externalStorageLegacy ? "preserved" : "lost"));
         }
         if (!storagePermissionGranted) {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M || !externalStorageLegacy)
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M || !externalStorageLegacy ||
+                    (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED &&
+                     ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED))
                 // No permission needed before Android 6
                 // Permissions only needed in legacy external storage mode
                 storagePermissionGranted = true;
@@ -146,6 +166,9 @@ public abstract class BaseGLActivity extends AppCompatActivity implements Activi
             });
         }
 
+        if (storagePermissionGranted)
+            initializeConsoleLocale();
+
         // When viewing a resource, pass its URI to the native code for opening
         Intent intent = getIntent();
         String launchPath = resolveLaunchPath(intent);
@@ -159,6 +182,34 @@ public abstract class BaseGLActivity extends AppCompatActivity implements Activi
                 pendingLaunchPath = launchPath;
         }
         Log.i("flycast", "BaseGLActivity.onCreate done");
+    }
+
+    private void initializeConsoleLocale() {
+        if (!environmentInitialized || !storagePermissionGranted ||
+                prefs.getBoolean("console_locale_initialized", false))
+            return;
+        Locale locale = LocaleUtils.getSystemLocale();
+        int language;
+        switch (locale.getLanguage()) {
+            case "ja": language = 0; break;
+            case "de": language = 2; break;
+            case "fr": language = 3; break;
+            case "es": language = 4; break;
+            case "it": language = 5; break;
+            default: language = 1; break; // Dreamcast has no Chinese language.
+        }
+        String country = locale.getCountry();
+        // Dreamcast exposes Japan, USA and Europe regions only.
+        String europe = " AL AD AT BY BE BA BG HR CY CZ DK EE FI FR DE GR HU IS IE IT LV LI LT LU MT MD MC ME NL MK NO PL PT RO RU SM RS SK SI ES SE CH TR UA GB VA ";
+        int region = europe.contains(" " + country + " ") && !country.isEmpty() ? 2 : 1;
+        if ("JP".equals(country) || "CN".equals(country) || "TW".equals(country) ||
+                "HK".equals(country) || "MO".equals(country) || "KR".equals(country) ||
+                (country.isEmpty() && ("ja".equals(locale.getLanguage()) || "zh".equals(locale.getLanguage()))))
+            region = 0;
+        else if (country.isEmpty() && language >= 2)
+            region = 2;
+        if (JNIdc.initializeConsoleLocale(region, language))
+            prefs.edit().putBoolean("console_locale_initialized", true).apply();
     }
 
     private String resolveLaunchPath(@Nullable Intent intent) {
@@ -227,6 +278,8 @@ public abstract class BaseGLActivity extends AppCompatActivity implements Activi
     protected void onDestroy() {
         super.onDestroy();
         paused = true;
+        if (!environmentInitialized)
+            return;
         InputDeviceManager.getInstance().stopListening();
         register(null);
         if (audioBackend != null)
@@ -460,6 +513,7 @@ public abstract class BaseGLActivity extends AppCompatActivity implements Activi
             Log.i("flycast", "External storage permission granted");
             storagePermissionGranted = true;
             setStorageDirectories();
+            initializeConsoleLocale();
             if (pendingLaunchPath != null) {
                 JNIdc.setGameUri(pendingLaunchPath);
                 pendingLaunchPath = null;

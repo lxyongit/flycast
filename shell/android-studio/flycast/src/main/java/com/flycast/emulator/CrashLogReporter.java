@@ -49,7 +49,6 @@ import java.util.concurrent.atomic.AtomicLong;
  */
 public final class CrashLogReporter {
     private static final String TAG = "flycast/CrashLog";
-    private static final String LOG_ENDPOINT = "https://mpgame.lxyong.com/api/user/log";
     private static final String APP_CHANNEL = "flycast-android";
     private static final String NATIVE_CRASH_LIST = "flycast-crashes.txt";
     private static final String PENDING_DIRECTORY = "pending-error-logs";
@@ -439,7 +438,7 @@ public final class CrashLogReporter {
         HttpURLConnection connection = null;
         try {
             byte[] payload = readBytes(report);
-            connection = (HttpURLConnection) new URL(LOG_ENDPOINT).openConnection();
+            connection = (HttpURLConnection) new URL(com.flycast.emulator.emu.LocaleUtils.getApiBaseUrl() + "/user/log").openConnection();
             connection.setConnectTimeout(CONNECT_TIMEOUT_MS);
             connection.setReadTimeout(READ_TIMEOUT_MS);
             connection.setRequestMethod("POST");

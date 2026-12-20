@@ -19,6 +19,12 @@ class LaunchActivity : AppCompatActivity() {
 
     companion object {
         private const val STORAGE_PERMISSION_REQUEST_CODE = 1001
+        @JvmStatic
+        fun hasGameToLaunch(intent: Intent?): Boolean {
+            return !intent?.getStringExtra("gameFile").isNullOrBlank() ||
+                (intent != null && intent.action == Intent.ACTION_VIEW && intent.data != null)
+        }
+
         const val EXTRA_FORWARDED_BY_LAUNCH = "com.flycast.emulator.FORWARDED_BY_LAUNCH"
     }
 
@@ -27,6 +33,12 @@ class LaunchActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // RetroApp supplies a game path (or ACTION_VIEW URI). A bare launcher
+        // intent must exit before requesting permissions or initializing the core.
+        if (!hasGameToLaunch(intent)) {
+            finish()
+            return
+        }
         CrashLogReporter.updateLaunchContext(
             intent,
             referrer?.toString(),

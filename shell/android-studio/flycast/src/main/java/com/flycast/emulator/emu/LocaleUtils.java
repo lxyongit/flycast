@@ -18,6 +18,9 @@
  */
 package com.flycast.emulator.emu;
 
+import android.content.res.Resources;
+import android.os.Build;
+
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
@@ -25,6 +28,33 @@ import java.time.format.FormatStyle;
 import java.util.Locale;
 
 public class LocaleUtils {
+    // Read the device locale, independent of any per-app UI language override.
+    public static Locale getSystemLocale() {
+        android.content.res.Configuration config = Resources.getSystem().getConfiguration();
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
+                ? config.getLocales().get(0) : config.locale;
+    }
+
+    public static boolean isSimplifiedChineseSystem() {
+        Locale locale = getSystemLocale();
+        if (!"zh".equals(locale.getLanguage()))
+            return false;
+        if (!locale.getScript().isEmpty())
+            return "Hans".equalsIgnoreCase(locale.getScript());
+        return !"TW".equals(locale.getCountry()) && !"HK".equals(locale.getCountry()) &&
+                !"MO".equals(locale.getCountry());
+    }
+
+    public static String getApiBaseUrl() {
+        return isSimplifiedChineseSystem() ? "https://mpgame.lxyong.com/api"
+                : "https://retroapp.rwemulator.com/retroapp";
+    }
+
+    public static String getCdnBaseUrl() {
+        return isSimplifiedChineseSystem() ? "https://cdn.lxyong.com"
+                : "https://cdn.rwemulator.com";
+    }
+
     // called by native code
     private static String formatShortDateTime(long t) {
         LocalDateTime date = LocalDateTime.ofEpochSecond(t, 0, ZoneOffset.UTC);

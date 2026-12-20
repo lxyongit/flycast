@@ -38,9 +38,9 @@ static void customDriverCallback(bool cancelled, std::string selection)
 			uploadCustomGpuDriver(selection);
 			config::CustomGpuDriver = true;
 			driverDirty = true;
-		} catch (const FlycastException& e) {
+		} catch (const std::exception& e) {
+			WARN_LOG(RENDERER, "Custom GPU driver installation failed: %s", e.what());
 			gui_error(e.what());
-			config::CustomGpuDriver = false;
 		}
 	}
 }

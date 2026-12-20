@@ -36,6 +36,7 @@ public:
 
 	ArchiveFile *OpenFirstFile();
 	ArchiveFile *OpenFileByIndex(size_t index);
+	zip_int64_t getFileCount() const { return zip_get_num_entries(zip, 0); }
 
 private:
 	zip_t *zip = nullptr;

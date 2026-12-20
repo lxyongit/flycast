@@ -30,6 +30,14 @@ dependencyResolutionManagement {
 rootProject.name = "Flycast"
 include(":flycast")
 include(":lemuroid-touchinput")
-project(":lemuroid-touchinput").projectDir = file("/Users/lxyong/Documents/project/retroapp/Lemuroid/lemuroid-touchinput")
+project(":lemuroid-touchinput").apply {
+    projectDir = file("/Users/lxyong/Documents/project/retroapp/Lemuroid/lemuroid-touchinput")
+    // Keep RetroApp's AGP 8 build script intact; use Flycast's AGP 9 configuration.
+    buildFileName = rootDir.resolve("gradle/lemuroid-touchinput.gradle.kts").relativeTo(projectDir).path
+}
 include(":retrograde-util")
-project(":retrograde-util").projectDir = file("/Users/lxyong/Documents/project/retroapp/Lemuroid/retrograde-util")
+project(":retrograde-util").apply {
+    projectDir = file("/Users/lxyong/Documents/project/retroapp/Lemuroid/retrograde-util")
+    // Keep RetroApp's AGP 8 build script intact; use Flycast's AGP 9 configuration.
+    buildFileName = rootDir.resolve("gradle/retrograde-util.gradle.kts").relativeTo(projectDir).path
+}

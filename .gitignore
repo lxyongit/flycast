@@ -22,3 +22,9 @@ compile_commands.json
 CMakeUserPresets.json
 
 lemuroid-touchinput/
+/core/deps/out_game_activity
+/core/deps/out_game_text_input
+/core/deps/out_memory_advice
+/core/deps/out_paddleboat
+/core/deps/out_swappy
+/core/deps/out_tuningfork

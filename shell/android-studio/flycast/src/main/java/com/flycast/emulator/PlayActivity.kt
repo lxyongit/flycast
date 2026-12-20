@@ -143,6 +143,7 @@ class PlayActivity : BaseGLActivity() {
         recordDirectLaunchContext(launchIntent)
         initialCheatsPath = launchIntent?.getStringExtra("cheatsPath")
         super.onCreate(savedInstanceState)
+        if (isFinishing) return
         VGamepad.hide()
 
         setContent {

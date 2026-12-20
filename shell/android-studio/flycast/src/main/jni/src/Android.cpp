@@ -5,6 +5,7 @@
 #include "ui/gui.h"
 #include "rend/osd.h"
 #include "cfg/cfg.h"
+#include "cfg/ini.h"
 #include "log/LogManager.h"
 #include "wsi/context.h"
 #include "emulator.h"
@@ -34,6 +35,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
+#include <memory>
 #include <jni.h>
 #include <unistd.h>
 #include <exception>
@@ -216,11 +218,41 @@ extern "C" JNIEXPORT jstring JNICALL Java_com_flycast_emulator_emu_JNIdc_initEnv
         int rc = flycast_init(0, nullptr);
         if (rc == -1)
             msg = env->NewStringUTF(i18n::T("Memory initialization failed"));
+        else if (rc != 0)
+            msg = env->NewStringUTF("Emulator initialization failed");
         return msg;
     }
     else {
 		return nullptr;
 	}
+}
+
+// Called only after environment initialization and storage authorization, before
+// setGameUri. Persist only the console options, without changing UILanguage.
+extern "C" JNIEXPORT jboolean JNICALL Java_com_flycast_emulator_emu_JNIdc_initializeConsoleLocale(JNIEnv *env, jobject obj, jint region, jint language)
+{
+    if (region < 0 || region > 2 || language < 0 || language > 5)
+        return JNI_FALSE;
+    try {
+        config::Region = region;
+        config::Language = language;
+        config::setAutoSave(false);
+        config::Region.save();
+        config::Language.save();
+        config::setAutoSave(true);
+        // The config writer logs errors rather than returning them. Read back
+        // these options before marking first-launch setup complete in Java.
+        std::unique_ptr<hostfs::File> file(hostfs::storage().openFile(get_writable_config_path("emu.cfg"), "rt"));
+        if (!file)
+            return JNI_FALSE;
+        config::IniFile saved;
+        saved.load(file.get());
+        return !file->error() && saved.getInt("config", "Dreamcast.Region", -1) == region &&
+                saved.getInt("config", "Dreamcast.Language", -1) == language ? JNI_TRUE : JNI_FALSE;
+    } catch (const std::exception& e) {
+        WARN_LOG(BOOT, "Could not save initial console locale: %s", e.what());
+        return JNI_FALSE;
+    }
 }
 
 extern "C" JNIEXPORT void JNICALL Java_com_flycast_emulator_emu_JNIdc_setExternalStorageDirectories(JNIEnv *env, jobject obj, jobjectArray jpathList)
