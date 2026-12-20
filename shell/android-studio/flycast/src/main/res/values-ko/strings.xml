@@ -1,17 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="OK">OK</string>
-    <string name="storage_error">Storage Error</string>
-    <string name="folder_permissions">Can\'t get permissions to access this folder.\nPlease select a different one.</string>
-    <string name="file_manager_not_found">File Manager not found</string>
-    <string name="no_file_manager_android10">No appropriate file manager was found on your device.\nPlease install a Storage Access Framework compatible file manager</string>
-    <string name="no_file_manager_android9">No appropriate file manager was found on your device.\nPlease install a file manager or try to disable \'Use SAF File Picker\' in the general settings</string>
-    <string name="select_an_export_folder">Select an export folder</string>
-    <string name="exporting_home_folder">Exporting home folder</string>
-    <string name="select_an_import_folder">Select an import folder</string>
-    <string name="importing_home_folder">Importing home folder</string>
-    <string name="flycast_error">Flycast Error</string>
-    <string name="init_failed_message">Initialization failed. Please try again or reinstall.\n\nError: </string>
-    <string name="exit">Exit</string>
-    <string name="copying">Copying</string>
+    <string name="OK">확인</string>
+    <string name="storage_error">저장소 오류</string>
+    <string name="folder_permissions">이 폴더에 접근할 권한을 얻지 못했습니다.\n다른 폴더를 선택해 주세요.</string>
+    <string name="file_manager_not_found">파일 관리자를 찾을 수 없음</string>
+    <string name="no_file_manager_android10">기기에서 호환되는 파일 관리자를 찾을 수 없습니다.\nStorage Access Framework(SAF)를 지원하는 파일 관리자를 설치해 주세요.</string>
+    <string name="no_file_manager_android9">기기에서 호환되는 파일 관리자를 찾을 수 없습니다.\n파일 관리자를 설치하거나 일반 설정에서 ‘SAF 파일 선택기 사용’을 꺼 주세요.</string>
+    <string name="select_an_export_folder">내보낼 폴더 선택</string>
+    <string name="exporting_home_folder">홈 폴더를 내보내는 중</string>
+    <string name="select_an_import_folder">가져올 폴더 선택</string>
+    <string name="importing_home_folder">홈 폴더를 가져오는 중</string>
+    <string name="flycast_error">Flycast 오류</string>
+    <string name="init_failed_message">Flycast를 시작하지 못했습니다. 다시 시도하거나 앱을 재설치해 주세요.\n\n오류: </string>
+    <string name="storage_permission_required_title">저장소 접근 권한 필요</string>
+    <string name="storage_permission_required_message">Flycast에서 게임 파일과 홈 폴더 데이터를 읽으려면 저장소 접근 권한이 필요합니다. 다음 화면에서 권한을 허용해 주세요. 권한을 허용하지 않으면 Flycast가 종료됩니다.</string>
+    <string name="exit">종료</string>
+    <string name="copying">복사 중</string>
+    <string name="game_menu">게임 메뉴</string>
 </resources>

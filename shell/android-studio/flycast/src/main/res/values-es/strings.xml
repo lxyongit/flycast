@@ -1,17 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="OK">OK</string>
-    <string name="storage_error">Storage Error</string>
-    <string name="folder_permissions">Can\'t get permissions to access this folder.\nPlease select a different one.</string>
-    <string name="file_manager_not_found">File Manager not found</string>
-    <string name="no_file_manager_android10">No appropriate file manager was found on your device.\nPlease install a Storage Access Framework compatible file manager</string>
-    <string name="no_file_manager_android9">No appropriate file manager was found on your device.\nPlease install a file manager or try to disable \'Use SAF File Picker\' in the general settings</string>
-    <string name="select_an_export_folder">Select an export folder</string>
-    <string name="exporting_home_folder">Exporting home folder</string>
-    <string name="select_an_import_folder">Select an import folder</string>
-    <string name="importing_home_folder">Importing home folder</string>
-    <string name="flycast_error">Flycast Error</string>
-    <string name="init_failed_message">Initialization failed. Please try again or reinstall.\n\nError: </string>
-    <string name="exit">Exit</string>
-    <string name="copying">Copying</string>
+    <string name="OK">Aceptar</string>
+    <string name="storage_error">Error de almacenamiento</string>
+    <string name="folder_permissions">No se pudo obtener permiso para acceder a esta carpeta.\nSelecciona otra carpeta.</string>
+    <string name="file_manager_not_found">No se encontró un gestor de archivos</string>
+    <string name="no_file_manager_android10">No se encontró un gestor de archivos compatible en el dispositivo.\nInstala uno compatible con Storage Access Framework (SAF).</string>
+    <string name="no_file_manager_android9">No se encontró un gestor de archivos compatible en el dispositivo.\nInstala uno o desactiva «Usar el selector de archivos SAF» en los ajustes generales.</string>
+    <string name="select_an_export_folder">Selecciona una carpeta de exportación</string>
+    <string name="exporting_home_folder">Exportando la carpeta principal</string>
+    <string name="select_an_import_folder">Selecciona una carpeta de importación</string>
+    <string name="importing_home_folder">Importando la carpeta principal</string>
+    <string name="flycast_error">Error de Flycast</string>
+    <string name="init_failed_message">No se pudo iniciar Flycast. Inténtalo de nuevo o reinstala la aplicación.\n\nError: </string>
+    <string name="storage_permission_required_title">Se necesita acceso al almacenamiento</string>
+    <string name="storage_permission_required_message">Flycast necesita acceder a los archivos de juego y a los datos de la carpeta principal. Concede el permiso en la siguiente pantalla. Si no lo concedes, Flycast se cerrará.</string>
+    <string name="exit">Salir</string>
+    <string name="copying">Copiando</string>
+    <string name="game_menu">Menú del juego</string>
 </resources>

@@ -46,6 +46,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -593,7 +594,7 @@ private fun MenuOverlayButton(
     ) {
         Image(
             painter = painterResource(id = R.drawable.button_menu),
-            contentDescription = "Menu",
+            contentDescription = stringResource(R.string.game_menu),
             modifier = Modifier
                 .width(22.dp)
                 .height(22.dp),

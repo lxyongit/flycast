@@ -219,7 +219,7 @@ extern "C" JNIEXPORT jstring JNICALL Java_com_flycast_emulator_emu_JNIdc_initEnv
         if (rc == -1)
             msg = env->NewStringUTF(i18n::T("Memory initialization failed"));
         else if (rc != 0)
-            msg = env->NewStringUTF("Emulator initialization failed");
+            msg = env->NewStringUTF(i18n::T("Emulator initialization failed"));
         return msg;
     }
     else {

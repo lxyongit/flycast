@@ -15,5 +15,6 @@
     <string name="storage_permission_required_title">Storage Permission Required</string>
     <string name="storage_permission_required_message">Flycast needs file access permission to read game files and home data. Please authorize storage access on the next screen. If you do not grant it, Flycast will exit.</string>
     <string name="exit">Exit</string>
+    <string name="game_menu">Game menu</string>
     <string name="copying">Copying</string>
 </resources>

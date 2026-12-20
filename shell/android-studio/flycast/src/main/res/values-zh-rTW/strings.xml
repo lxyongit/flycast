@@ -12,6 +12,9 @@
     <string name="importing_home_folder">正在匯入主資料夾</string>
     <string name="flycast_error">Flycast 錯誤</string>
     <string name="init_failed_message">初始化失敗。請再試一次，或重新安裝。\n\n錯誤：</string>
+    <string name="storage_permission_required_title">需要儲存空間存取權限</string>
+    <string name="storage_permission_required_message">Flycast 需要存取遊戲檔案與主資料夾的資料。請在下一個畫面授予存取權限。若未授予權限，Flycast 將會關閉。</string>
     <string name="exit">離開</string>
+    <string name="game_menu">遊戲選單</string>
     <string name="copying">正在複製</string>
 </resources>

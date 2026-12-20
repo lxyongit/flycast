@@ -2964,3 +2964,20 @@ msgstr "分享"
 msgid "Not supported on Switch"
 msgstr "不支援 Switch"
 
+#: core/imgread/chd.cpp:203
+msgid "Invalid CHD: pregap is longer than the track"
+msgstr "無效的 CHD：音軌前置間隔長於音軌"
+
+#: core/network/ggpo.cpp:610
+#, c-format
+msgid "GGPO: unknown peer address %s"
+msgstr "GGPO：未知的對等端位址 %s"
+
+#: core/ui/gui.cpp:575
+#, c-format
+msgid "UID: %s"
+msgstr "UID：%s"
+
+#: shell/android-studio/flycast/src/main/jni/src/Android.cpp:222
+msgid "Emulator initialization failed"
+msgstr "模擬器初始化失敗"

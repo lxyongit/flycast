@@ -189,19 +189,26 @@ void gui_settings_general()
 	}
 	UILanguages[] = {
 		{ T("System Default"), "" },
+		{ "Deutsch", "de" },
 		{ "English", "en" },
+		{ "Español", "es" },
 		{ "Français", "fr" },
+		{ "Italiano", "it" },
 		{ "Magyar", "hu" },
-		{ "日本語", "ja" },
+		{ "Português", "pt" },
 		{ "Português (Brasil)", "pt_BR" },
 		{ "Svenska", "sv" },
+		{ "日本語", "ja" },
+		{ "한국어", "ko" },
 		{ "简体中文", "zh_CN" },
-		{ "正體中文", "zh_TW" },
+		{ "繁體中文", "zh_TW" },
 	};
 
 	// Determine the preview text
-	const std::string currentLanguage = config::UILanguage.get();
-	std::string preview;
+	std::string currentLanguage = config::UILanguage.get().empty() ? "" : i18n::getCurrentLocale();
+	if (currentLanguage == "zh_HK")
+		currentLanguage = "zh_TW";
+	std::string preview = currentLanguage;
 	for (const auto& it : UILanguages)
 	{
 		if (currentLanguage == it.value) {

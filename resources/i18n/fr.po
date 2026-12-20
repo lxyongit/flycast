@@ -344,7 +344,7 @@ msgstr "Impossible d'ouvrir le fichier CHD %s"
 #: core/imgread/chd.cpp:122
 #, c-format
 msgid "Invalid CHD file %s"
-msgstr "Fichier CHD invalide"
+msgstr "Fichier CHD non valide : %s"
 
 #: core/imgread/chd.cpp:135
 #, c-format
@@ -2965,3 +2965,20 @@ msgstr "Partage"
 msgid "Not supported on Switch"
 msgstr "Pas supporté sur Switch"
 
+#: core/imgread/chd.cpp:203
+msgid "Invalid CHD: pregap is longer than the track"
+msgstr "CHD non valide : le prégap est plus long que la piste"
+
+#: core/network/ggpo.cpp:610
+#, c-format
+msgid "GGPO: unknown peer address %s"
+msgstr "GGPO: Adresse opposant inconnue %s"
+
+#: core/ui/gui.cpp:575
+#, c-format
+msgid "UID: %s"
+msgstr "UID: %s"
+
+#: shell/android-studio/flycast/src/main/jni/src/Android.cpp:222
+msgid "Emulator initialization failed"
+msgstr "Échec de l’initialisation de l’émulateur"

@@ -3057,3 +3057,21 @@ msgstr ""
 #: shell/switch/switch_main.cpp:86
 msgid "Not supported on Switch"
 msgstr ""
+
+#: core/imgread/chd.cpp:203
+msgid "Invalid CHD: pregap is longer than the track"
+msgstr ""
+
+#: core/network/ggpo.cpp:610
+#, c-format
+msgid "GGPO: unknown peer address %s"
+msgstr ""
+
+#: core/ui/gui.cpp:575
+#, c-format
+msgid "UID: %s"
+msgstr ""
+
+#: shell/android-studio/flycast/src/main/jni/src/Android.cpp:222
+msgid "Emulator initialization failed"
+msgstr ""

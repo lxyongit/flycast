@@ -2964,3 +2964,20 @@ msgstr "共有"
 msgid "Not supported on Switch"
 msgstr "Switchではサポートされていません"
 
+#: core/imgread/chd.cpp:203
+msgid "Invalid CHD: pregap is longer than the track"
+msgstr "無効な CHD：プリギャップがトラックより長くなっています"
+
+#: core/network/ggpo.cpp:610
+#, c-format
+msgid "GGPO: unknown peer address %s"
+msgstr "GGPO: 不明なピアアドレス %s"
+
+#: core/ui/gui.cpp:575
+#, c-format
+msgid "UID: %s"
+msgstr "UID: %s"
+
+#: shell/android-studio/flycast/src/main/jni/src/Android.cpp:222
+msgid "Emulator initialization failed"
+msgstr "エミュレーターを初期化できませんでした"

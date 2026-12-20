@@ -4,14 +4,17 @@
     <string name="storage_error">Erro de armazenamento</string>
     <string name="folder_permissions">Não é possível obter permissões para acessar esta pasta.\nSelecione uma pasta diferente.</string>
     <string name="file_manager_not_found">Gerenciador de arquivos não encontrado</string>
-    <string name="no_file_manager_android10">Nenhum gerenciador de arquivo apropriado foi encontrado no seu dispositivo.\nPor favor, instale um gerenciador de arquivo compatível</string>
-    <string name="no_file_manager_android9">Não foi encontrado nenhum gerenciador de arquivo apropriado no seu dispositivo.\nPor favor, instale um gerenciador de arquivos ou tente desativar \'Usar SAF File Picker\' nas configurações gerais</string>
-    <string name="select_an_export_folder">Selecionar uma pasta de exportação</string>
+    <string name="no_file_manager_android10">Nenhum gerenciador de arquivos compatível foi encontrado no dispositivo.\nInstale um gerenciador compatível com Storage Access Framework (SAF).</string>
+    <string name="no_file_manager_android9">Nenhum gerenciador de arquivos compatível foi encontrado no dispositivo.\nInstale um gerenciador de arquivos ou desative «Usar o seletor de arquivos SAF» nas configurações gerais.</string>
+    <string name="select_an_export_folder">Selecione uma pasta de exportação</string>
     <string name="exporting_home_folder">Exportando pasta inicial</string>
     <string name="select_an_import_folder">Selecione uma pasta de importação</string>
     <string name="importing_home_folder">Importando pasta inicial</string>
     <string name="flycast_error">Erro no Flycast</string>
     <string name="init_failed_message">Falha na inicialização. Tente novamente ou reinstale.\n\nErro:</string>
+    <string name="storage_permission_required_title">Acesso ao armazenamento necessário</string>
+    <string name="storage_permission_required_message">O Flycast precisa acessar os arquivos dos jogos e os dados da pasta inicial. Conceda a permissão na próxima tela. Sem essa permissão, o Flycast será encerrado.</string>
     <string name="exit">Sair</string>
+    <string name="game_menu">Menu do jogo</string>
     <string name="copying">Copiando</string>
 </resources>

@@ -31,6 +31,7 @@
 #include <vector>
 #include <sstream>
 #include <algorithm>
+#include <cctype>
 #include <unordered_set>
 #include <mutex>
 
@@ -157,6 +158,9 @@ void reloadLanguage()
 	std::string locale = getCurrentLocale();
 	std::string language, country, variant;
 	parseLocale(locale, language, country, variant);
+	// Use the shared Traditional Chinese catalog for Hong Kong and Macau.
+	if (language == "zh" && country == "HK")
+		country = "TW";
 
 	static std::unique_ptr<DictionaryManager> dictMgr;
 	if (!dictMgr)
@@ -259,9 +263,27 @@ std::string getSystemLocale()
 std::string getCurrentLocale()
 {
 	std::string locale = config::UILanguage;
-	if (!locale.empty())
+	if (locale.empty())
+		locale = getSystemLocale();
+	if (locale.compare(0, 2, "zh") != 0)
 		return locale;
-	return getSystemLocale();
+
+	std::string language, country, script;
+	parseLocale(locale, language, country, script);
+	if (language != "zh")
+		return locale;
+
+	const auto lower = [](unsigned char c) { return std::tolower(c); };
+	std::transform(country.begin(), country.end(), country.begin(), lower);
+	std::transform(script.begin(), script.end(), script.begin(), lower);
+
+	if (script == "hans" || country == "hans")
+		return "zh_CN";
+	if (country == "hk" || country == "mo" || script == "hk" || script == "mo")
+		return "zh_HK";
+	if (script == "hant" || country == "hant" || country == "tw" || script == "tw")
+		return "zh_TW";
+	return "zh_CN";
 }
 #endif
 
