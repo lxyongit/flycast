@@ -154,7 +154,11 @@ static void loadSpecialSettings()
 				// Pro Pinball - Trilogy (EU)
 				|| prod_id == "T30701D 50"
 				// Jikkyo Powerful Pro Yakyu
-				|| prod_id == "T9507M")
+				|| prod_id == "T9507M"
+				// Pia Carrott 2
+				|| prod_id == "T20109M"
+				// Shinki Sekai Evolution
+				|| prod_id == "T38701M")
 		{
 			INFO_LOG(BOOT, "Enabling RTT Copy to VRAM for game %s", prod_id.c_str());
 			config::RenderToTextureBuffer.override(true);
@@ -560,10 +564,9 @@ int getGamePlatform(const std::string& filename)
 	std::string extension = get_file_extension(filename);
 	if (extension.empty())
 		return DC_PLATFORM_DREAMCAST;	// unknown
-	if (extension == "zip" || extension == "7z")
+	if (extension == "zip" || extension == "7z"
+			|| extension == "bin" || extension == "dat" || extension == "lst")
 		return naomi_cart_GetPlatform(filename.c_str());
-	if (extension == "bin" || extension == "dat" || extension == "lst")
-		return DC_PLATFORM_NAOMI;
 
 	return DC_PLATFORM_DREAMCAST;
 }
@@ -836,15 +839,9 @@ void Emulator::stop()
 	}
 	else
 	{
-#ifdef __ANDROID__
-		// defer stopping audio until after the current frame is finished
-		// normally only useful on android due to multithreading
-		stopRequested = true;
-#else
 		TermAudio();
 		nvmem::saveFiles();
 		EventManager::event(Event::Pause);
-#endif
 	}
 }
 
@@ -1031,7 +1028,6 @@ void Emulator::start()
 	}
 	else
 	{
-		stopRequested = false;
 		InitAudio();
 	}
 
@@ -1070,14 +1066,6 @@ bool Emulator::render()
 
 	if (!config::ThreadedRendering)
 	{
-		if (stopRequested)
-		{
-			stopRequested = false;
-			TermAudio();
-			nvmem::saveFiles();
-			EventManager::event(Event::Pause);
-			return false;
-		}
 		if (state != Running)
 			return false;
 		run();

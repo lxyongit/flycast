@@ -253,9 +253,6 @@ static bool stopEmu()
 			return false;
 		}
 	}
-	// in single-threaded mode, stopping is delayed
-	while (game_started)
-		std::this_thread::sleep_for(std::chrono::milliseconds(1));
 	return true;
 }
 
@@ -436,8 +433,8 @@ extern "C" JNIEXPORT void JNICALL Java_com_flycast_emulator_emu_JNIdc_rendinitNa
 		}
 		else
 		{
-			settings.display.width = width;
-			settings.display.height = height;
+			settings.display.width = std::max(width, 1);
+			settings.display.height = std::max(height, 1);
 		    mainui_reinit();
 		}
 	}
